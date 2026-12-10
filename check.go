@@ -182,7 +182,7 @@ func (client *Client) GetCheck(id ID) (*Check, error) {
 		"id": id,
 	}
 	err := client.Query(&q, v, WithName("CheckGet"))
-	if q.Account.Check.Id == "" {
+	if err == nil && q.Account.Check.Id == "" {
 		err = graphql.Errors{graphql.Error{
 			Message: fmt.Sprintf("check with ID '%s' not found", id),
 			Path:    []any{"account", "check"},

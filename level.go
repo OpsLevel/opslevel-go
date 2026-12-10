@@ -27,7 +27,7 @@ func (client *Client) GetLevel(id ID) (*Level, error) {
 		"id": id,
 	}
 	err := client.Query(&q, v, WithName("LevelGet"))
-	if q.Account.Level.Id == "" {
+	if err == nil && q.Account.Level.Id == "" {
 		err = graphql.Errors{graphql.Error{
 			Message: fmt.Sprintf("level with ID '%s' not found", id),
 			Path:    []any{"account", "level"},

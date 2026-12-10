@@ -119,7 +119,7 @@ func (client *Client) GetIntegration(id ID) (*Integration, error) {
 		"id": id,
 	}
 	err := client.Query(&q, v, WithName("IntegrationGet"))
-	if q.Account.Integration.Id == "" {
+	if err == nil && q.Account.Integration.Id == "" {
 		err = graphql.Errors{graphql.Error{
 			Message: fmt.Sprintf("integration with ID '%s' not found", id),
 			Path:    []any{"account", "integration"},

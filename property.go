@@ -69,7 +69,7 @@ func (client *Client) GetPropertyDefinition(input string) (*PropertyDefinition, 
 		"input": *NewIdentifier(input),
 	}
 	err := client.Query(&q, v, WithName("PropertyDefinitionGet"))
-	if q.Account.Definition.Id == "" {
+	if err == nil && q.Account.Definition.Id == "" {
 		err = fmt.Errorf("PropertyDefinition with ID or Alias matching '%s' not found", input)
 	}
 	return &q.Account.Definition, HandleErrors(err, nil)
@@ -144,7 +144,7 @@ func (client *Client) GetTeamPropertyDefinition(identifier string) (*TeamPropert
 		"input": *NewIdentifier(identifier),
 	}
 	err := client.Query(&q, v, WithName("TeamPropertyDefinitionGet"))
-	if q.Account.Definition.Id == "" {
+	if err == nil && q.Account.Definition.Id == "" {
 		err = fmt.Errorf("TeamPropertyDefinition with ID or Alias matching '%s' not found", identifier)
 	}
 	return &q.Account.Definition, HandleErrors(err, nil)

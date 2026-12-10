@@ -207,7 +207,7 @@ func (client *Client) GetFilter(id ID) (*Filter, error) {
 		"id": id,
 	}
 	err := client.Query(&q, v, WithName("FilterGet"))
-	if q.Account.Filter.Id == "" {
+	if err == nil && q.Account.Filter.Id == "" {
 		err = fmt.Errorf("filter with ID '%s' not found", id)
 	}
 	return &q.Account.Filter, HandleErrors(err, nil)
