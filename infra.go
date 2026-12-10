@@ -152,7 +152,7 @@ func (client *Client) GetInfrastructure(identifier string) (*InfrastructureResou
 		"all":   true,
 	}
 	err := client.Query(&q, v, WithName("InfrastructureResourceGet"))
-	if q.Account.InfrastructureResource.Id == "" {
+	if err == nil && q.Account.InfrastructureResource.Id == "" {
 		err = fmt.Errorf("InfrastructureResource with identifier '%s' not found", identifier)
 	}
 	return &q.Account.InfrastructureResource, HandleErrors(err, nil)

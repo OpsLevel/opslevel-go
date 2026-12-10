@@ -52,7 +52,7 @@ func (client *Client) GetCampaign(id ID) (*Campaign, error) {
 		"id": id,
 	}
 	err := client.Query(&q, v, WithName("CampaignGet"))
-	if q.Account.Campaign.Id == "" {
+	if err == nil && q.Account.Campaign.Id == "" {
 		err = graphql.Errors{graphql.Error{
 			Message: fmt.Sprintf("campaign with ID '%s' not found", id),
 			Path:    []any{"account", "campaign"},

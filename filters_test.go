@@ -1,6 +1,9 @@
 package opslevel_test
 
 import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	ol "github.com/opslevel/opslevel-go/v2026"
@@ -102,6 +105,20 @@ func TestGetMissingFilter(t *testing.T) {
 	_, err := client.GetFilter("Z2lkOi8vb3BzbGV2ZWwvQ2hlY2tsaXN0LzYyMf")
 	// Assert
 	autopilot.Assert(t, err != nil, "This test should throw an error.")
+}
+
+func TestGetFilterRequestErrorIsNotReportedAsNotFound(t *testing.T) {
+	// Arrange
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "boom", http.StatusInternalServerError)
+	}))
+	defer server.Close()
+	client := ol.NewGQLClient(ol.SetAPIToken("x"), ol.SetMaxRetries(0), ol.SetURL(server.URL))
+	// Act
+	_, err := client.GetFilter("Z2lkOi8vb3BzbGV2ZWwvQ2hlY2tsaXN0LzYyMf")
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Assert(t, !strings.Contains(err.Error(), "not found"), "request error was reported as not found: %s", err)
 }
 
 func TestListFilters(t *testing.T) {

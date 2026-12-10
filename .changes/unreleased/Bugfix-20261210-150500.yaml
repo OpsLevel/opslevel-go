@@ -1,0 +1,3 @@
+kind: Bugfix
+body: Get functions (filter, campaign, check, category, level, scorecard, integration, infrastructure, property definitions) no longer replace request errors such as rate limits or 5xx responses with a "not found" error
+time: 2026-12-10T15:05:00.000000Z

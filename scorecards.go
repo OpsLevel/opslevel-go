@@ -88,7 +88,7 @@ func (client *Client) GetScorecard(input string) (*Scorecard, error) {
 		"input": *NewIdentifier(input),
 	}
 	err := client.Query(&q, v, WithName("ScorecardGet"))
-	if q.Account.Scorecard.Id == "" {
+	if err == nil && q.Account.Scorecard.Id == "" {
 		err = graphql.Errors{graphql.Error{
 			Message: fmt.Sprintf("scorecard with ID or Alias matching '%s' not found", input),
 			Path:    []any{"account", "scorecard"},

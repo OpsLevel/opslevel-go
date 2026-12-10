@@ -32,7 +32,7 @@ func (client *Client) GetCategory(id ID) (*Category, error) {
 		"id": id,
 	}
 	err := client.Query(&q, v, WithName("CategoryGet"))
-	if q.Account.Category.Id == "" {
+	if err == nil && q.Account.Category.Id == "" {
 		err = graphql.Errors{graphql.Error{
 			Message: fmt.Sprintf("category with ID '%s' not found", id),
 			Path:    []any{"account", "category"},
