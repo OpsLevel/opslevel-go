@@ -1197,6 +1197,18 @@ func TestGetMissingCheck(t *testing.T) {
 	_, err := client.GetCheck("Z2lkOi8vb3BzbGV2ZWwvQ2hlY2tzOjpIYXNPd25lci8yNDEf")
 	// Assert
 	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Equals(t, true, ol.IsOpsLevelApiError(err))
+}
+
+func TestGetCheckRequestErrorIsNotReportedAsNotFound(t *testing.T) {
+	// Arrange
+	client := ServerErrorTestClient(t, "check/get_request_error")
+	// Act
+	_, err := client.GetCheck(id1)
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Assert(t, !strings.Contains(err.Error(), "not found"), "request error was reported as not found: %s", err)
+	autopilot.Equals(t, false, ol.IsOpsLevelApiError(err))
 }
 
 func TestDeleteCheck(t *testing.T) {

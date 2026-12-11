@@ -59,6 +59,21 @@ func TestComponentTypeGet(t *testing.T) {
 	autopilot.Equals(t, id1, result.Id)
 }
 
+func TestComponentTypeGetMissing(t *testing.T) {
+	// Arrange
+	testRequest := autopilot.NewTestRequest(
+		`query ComponentTypeGet($input:IdentifierInput!){account{componentType(input: $input){{ template "component_type_graphql" }}}}`,
+		`{"input": { {{ template "id1" }} }}`,
+		`{"errors": [{"message": "Type with id '{{ template "id1_string" }}' does not exist on this account", "locations": [{"line": 1, "column": 57}], "path": ["account", "componentType"]}], "data": {"account": {"componentType": null}}}`,
+	)
+	client := BestTestClient(t, "ComponentType/get_missing", testRequest)
+	// Act
+	_, err := client.GetComponentType(string(id1))
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Equals(t, true, ol.IsOpsLevelApiError(err))
+}
+
 func TestComponentTypeList(t *testing.T) {
 	// Arrange
 	testRequestOne := autopilot.NewTestRequest(

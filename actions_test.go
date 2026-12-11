@@ -36,6 +36,21 @@ func TestCreateWebhookAction(t *testing.T) {
 	autopilot.Equals(t, "Deploy Rollback", action.Name)
 }
 
+func TestGetMissingCustomAction(t *testing.T) {
+	// Arrange
+	testRequest := autopilot.NewTestRequest(
+		`query ExternalActionGet($input:IdentifierInput!){account{customActionsExternalAction(input: $input){{ template "custom_actions_request" }}}}`,
+		`{"input": { {{ template "id1" }} }}`,
+		`{"errors": [{"message": "{id: \"CustomActions::WebhookAction with id '{{ template "id1_string" }}' does not exist on this account\"}", "locations": [{"line": 1, "column": 58}], "path": ["account", "customActionsExternalAction"]}], "data": null}`,
+	)
+	client := BestTestClient(t, "custom_actions/get_missing", testRequest)
+	// Act
+	_, err := client.GetCustomAction(string(id1))
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Equals(t, true, ol.IsOpsLevelApiError(err))
+}
+
 func TestListCustomActions(t *testing.T) {
 	// Arrange
 	testRequestOne := autopilot.NewTestRequest(

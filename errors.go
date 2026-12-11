@@ -83,12 +83,15 @@ func ErrIs(err error, code ErrorCode) bool {
 	return false
 }
 
-// IsOpsLevelApiError checks if the error is returned by OpsLevel's API
+// IsOpsLevelApiError reports whether err contains a graphql.Errors with a Path.
+// It is not a "not found" check. Get functions can build graphql.Errors with a
+// Path themselves.
 func IsOpsLevelApiError(err error) bool {
-	if _, ok := err.(graphql.Errors); !ok {
+	var apiErrs graphql.Errors
+	if !errors.As(err, &apiErrs) {
 		return false
 	}
-	for _, hasuraErr := range err.(graphql.Errors) {
+	for _, hasuraErr := range apiErrs {
 		if len(hasuraErr.Path) > 0 {
 			return true
 		}

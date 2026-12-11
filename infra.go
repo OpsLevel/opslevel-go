@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+
+	"github.com/hasura/go-graphql-client"
 )
 
 type InfrastructureResourceSchema struct {
@@ -152,8 +154,11 @@ func (client *Client) GetInfrastructure(identifier string) (*InfrastructureResou
 		"all":   true,
 	}
 	err := client.Query(&q, v, WithName("InfrastructureResourceGet"))
-	if q.Account.InfrastructureResource.Id == "" {
-		err = fmt.Errorf("InfrastructureResource with identifier '%s' not found", identifier)
+	if err == nil && q.Account.InfrastructureResource.Id == "" {
+		err = graphql.Errors{graphql.Error{
+			Message: fmt.Sprintf("InfrastructureResource with identifier '%s' not found", identifier),
+			Path:    []any{"account", "infrastructureResource"},
+		}}
 	}
 	return &q.Account.InfrastructureResource, HandleErrors(err, nil)
 }

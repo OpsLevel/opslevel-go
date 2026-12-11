@@ -96,6 +96,14 @@ func ABetterTestClient(t *testing.T, endpoint string, request string, response s
 		GraphQLQueryTemplatedValidation(t, request))))
 }
 
+// ServerErrorTestClient returns a client whose requests all fail with HTTP 500.
+func ServerErrorTestClient(t *testing.T, endpoint string) *ol.Client {
+	url := autopilot.RegisterEndpoint(fmt.Sprintf("/LOCAL_TESTING/%s", endpoint),
+		httpResponseByCode(http.StatusInternalServerError),
+		func(r *http.Request) {})
+	return ol.NewGQLClient(ol.SetAPIToken("x"), ol.SetMaxRetries(0), ol.SetURL(url))
+}
+
 func NewTestDataTemplater() *TestDataTemplater {
 	var templateFiles []string
 	for _, dir := range []string{"./testdata/templates"} {

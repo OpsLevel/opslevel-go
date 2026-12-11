@@ -1,6 +1,7 @@
 package opslevel_test
 
 import (
+	"strings"
 	"testing"
 
 	ol "github.com/opslevel/opslevel-go/v2026"
@@ -128,6 +129,32 @@ func TestGetScorecard(t *testing.T) {
 	autopilot.Equals(t, 10, sc.PassingChecks)
 	autopilot.Equals(t, 20, sc.ServiceCount)
 	autopilot.Equals(t, 30, sc.TotalChecks)
+}
+
+func TestGetMissingScorecard(t *testing.T) {
+	// Arrange
+	testRequest := autopilot.NewTestRequest(
+		`{{ template "scorecard_get_request" }}`,
+		`{{ template "scorecard_get_request_vars" }}`,
+		`{"data": {"account": {"scorecard": null}}}`,
+	)
+	client := BestTestClient(t, "scorecards/get_missing", testRequest)
+	// Act
+	_, err := client.GetScorecard(scorecardId)
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Equals(t, true, ol.IsOpsLevelApiError(err))
+}
+
+func TestGetScorecardRequestErrorIsNotReportedAsNotFound(t *testing.T) {
+	// Arrange
+	client := ServerErrorTestClient(t, "scorecards/get_request_error")
+	// Act
+	_, err := client.GetScorecard(scorecardId)
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Assert(t, !strings.Contains(err.Error(), "not found"), "request error was reported as not found: %s", err)
+	autopilot.Equals(t, false, ol.IsOpsLevelApiError(err))
 }
 
 func TestListScorecards(t *testing.T) {
