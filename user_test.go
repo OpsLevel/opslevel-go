@@ -70,6 +70,21 @@ func TestGetUser(t *testing.T) {
 	autopilot.Equals(t, ol.UserRoleUser, result.Role)
 }
 
+func TestGetMissingUser(t *testing.T) {
+	// Arrange
+	testRequest := autopilot.NewTestRequest(
+		`query UserGet($input:UserIdentifierInput!){account{user(input: $input){id,email,name,contacts{address,displayName,displayType,externalId,id,isDefault,type},htmlUrl,provisionedBy,role,tags{nodes{id,key,value},{{ template "pagination_request" }}},teams{nodes{alias,id},{{ template "pagination_request" }}}}}}`,
+		`{"input": { {{ template "id1" }} }}`,
+		`{"errors": [{"message": "[{input: \"User with id '{{ template "id1_string" }}' does not exist on this account\"}]", "locations": [{"line": 1, "column": 52}], "path": ["account", "user"]}], "data": {"account": {"user": null}}}`,
+	)
+	client := BestTestClient(t, "user/get_missing", testRequest)
+	// Act
+	_, err := client.GetUser(string(id1))
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Equals(t, true, ol.IsOpsLevelApiError(err))
+}
+
 func TestGetUserTeams(t *testing.T) {
 	// Arrange
 	testRequestOne := autopilot.NewTestRequest(
