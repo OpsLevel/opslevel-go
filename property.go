@@ -1,6 +1,10 @@
 package opslevel
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/hasura/go-graphql-client"
+)
 
 // PropertyDefinition represents the definition of a property.
 type PropertyDefinition struct {
@@ -69,8 +73,11 @@ func (client *Client) GetPropertyDefinition(input string) (*PropertyDefinition, 
 		"input": *NewIdentifier(input),
 	}
 	err := client.Query(&q, v, WithName("PropertyDefinitionGet"))
-	if q.Account.Definition.Id == "" {
-		err = fmt.Errorf("PropertyDefinition with ID or Alias matching '%s' not found", input)
+	if err == nil && q.Account.Definition.Id == "" {
+		err = graphql.Errors{graphql.Error{
+			Message: fmt.Sprintf("PropertyDefinition with ID or Alias matching '%s' not found", input),
+			Path:    []any{"account", "propertyDefinition"},
+		}}
 	}
 	return &q.Account.Definition, HandleErrors(err, nil)
 }
@@ -144,8 +151,11 @@ func (client *Client) GetTeamPropertyDefinition(identifier string) (*TeamPropert
 		"input": *NewIdentifier(identifier),
 	}
 	err := client.Query(&q, v, WithName("TeamPropertyDefinitionGet"))
-	if q.Account.Definition.Id == "" {
-		err = fmt.Errorf("TeamPropertyDefinition with ID or Alias matching '%s' not found", identifier)
+	if err == nil && q.Account.Definition.Id == "" {
+		err = graphql.Errors{graphql.Error{
+			Message: fmt.Sprintf("TeamPropertyDefinition with ID or Alias matching '%s' not found", identifier),
+			Path:    []any{"account", "teamPropertyDefinition"},
+		}}
 	}
 	return &q.Account.Definition, HandleErrors(err, nil)
 }

@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/gosimple/slug"
+	"github.com/hasura/go-graphql-client"
 )
 
 // Validate the FilterPredicate based on known expectations before sending to API
@@ -207,8 +208,11 @@ func (client *Client) GetFilter(id ID) (*Filter, error) {
 		"id": id,
 	}
 	err := client.Query(&q, v, WithName("FilterGet"))
-	if q.Account.Filter.Id == "" {
-		err = fmt.Errorf("filter with ID '%s' not found", id)
+	if err == nil && q.Account.Filter.Id == "" {
+		err = graphql.Errors{graphql.Error{
+			Message: fmt.Sprintf("filter with ID '%s' not found", id),
+			Path:    []any{"account", "filter"},
+		}}
 	}
 	return &q.Account.Filter, HandleErrors(err, nil)
 }

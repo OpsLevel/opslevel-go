@@ -83,12 +83,14 @@ func ErrIs(err error, code ErrorCode) bool {
 	return false
 }
 
-// IsOpsLevelApiError checks if the error is returned by OpsLevel's API
+// IsOpsLevelApiError checks if the error is returned by OpsLevel's API.
+// It also finds the API error when it has been wrapped, as HandleErrors does.
 func IsOpsLevelApiError(err error) bool {
-	if _, ok := err.(graphql.Errors); !ok {
+	var apiErrs graphql.Errors
+	if !errors.As(err, &apiErrs) {
 		return false
 	}
-	for _, hasuraErr := range err.(graphql.Errors) {
+	for _, hasuraErr := range apiErrs {
 		if len(hasuraErr.Path) > 0 {
 			return true
 		}

@@ -1,0 +1,3 @@
+kind: Bugfix
+body: Get functions for campaigns, categories, checks, filters, infrastructure, integrations, levels, scorecards and property definitions now report a deleted object as an OpsLevel API error, so the Terraform provider can drop it from state and plan to recreate it. Failed requests, such as rate limits or 5xx responses, are no longer reported as "not found"
+time: 2026-12-11T12:00:00.000000Z
