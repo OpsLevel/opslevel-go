@@ -1,6 +1,7 @@
 package opslevel_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/opslevel/opslevel-go/v2026"
@@ -333,6 +334,18 @@ func TestGetMissingIntegration(t *testing.T) {
 	_, err := client.GetIntegration(id2)
 	// Assert
 	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Equals(t, true, opslevel.IsOpsLevelApiError(err))
+}
+
+func TestGetIntegrationRequestErrorIsNotReportedAsNotFound(t *testing.T) {
+	// Arrange
+	client := ServerErrorTestClient(t, "integration/get_request_error")
+	// Act
+	_, err := client.GetIntegration(id1)
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Assert(t, !strings.Contains(err.Error(), "not found"), "request error was reported as not found: %s", err)
+	autopilot.Equals(t, false, opslevel.IsOpsLevelApiError(err))
 }
 
 func TestListIntegrations(t *testing.T) {

@@ -1,6 +1,7 @@
 package opslevel_test
 
 import (
+	"strings"
 	"testing"
 
 	ol "github.com/opslevel/opslevel-go/v2026"
@@ -102,6 +103,18 @@ func TestGetMissingFilter(t *testing.T) {
 	_, err := client.GetFilter("Z2lkOi8vb3BzbGV2ZWwvQ2hlY2tsaXN0LzYyMf")
 	// Assert
 	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Equals(t, true, ol.IsOpsLevelApiError(err))
+}
+
+func TestGetFilterRequestErrorIsNotReportedAsNotFound(t *testing.T) {
+	// Arrange
+	client := ServerErrorTestClient(t, "filter/get_request_error")
+	// Act
+	_, err := client.GetFilter(id1)
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Assert(t, !strings.Contains(err.Error(), "not found"), "request error was reported as not found: %s", err)
+	autopilot.Equals(t, false, ol.IsOpsLevelApiError(err))
 }
 
 func TestListFilters(t *testing.T) {

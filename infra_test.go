@@ -1,6 +1,7 @@
 package opslevel_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/opslevel/opslevel-go/v2026"
@@ -70,6 +71,32 @@ func TestGetInfra(t *testing.T) {
 	autopilot.Equals(t, nil, err)
 	autopilot.Equals(t, id1, result.Id)
 	autopilot.Equals(t, "my-big-query", result.Name)
+}
+
+func TestGetMissingInfra(t *testing.T) {
+	// Arrange
+	testRequest := autopilot.NewTestRequest(
+		`query InfrastructureResourceGet($all:Boolean!$input:IdentifierInput!){account{infrastructureResource(input: $input){{ template "infra_get" }}}}`,
+		`{"all": true, "input":{ {{ template "id1" }} }}`,
+		`{"data": {"account": {"infrastructureResource": null}}}`,
+	)
+	client := BestTestClient(t, "infra/get_missing", testRequest)
+	// Act
+	_, err := client.GetInfrastructure(string(id1))
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Equals(t, true, opslevel.IsOpsLevelApiError(err))
+}
+
+func TestGetInfraRequestErrorIsNotReportedAsNotFound(t *testing.T) {
+	// Arrange
+	client := ServerErrorTestClient(t, "infra/get_request_error")
+	// Act
+	_, err := client.GetInfrastructure(string(id1))
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Assert(t, !strings.Contains(err.Error(), "not found"), "request error was reported as not found: %s", err)
+	autopilot.Equals(t, false, opslevel.IsOpsLevelApiError(err))
 }
 
 func TestListInfraSchemas(t *testing.T) {

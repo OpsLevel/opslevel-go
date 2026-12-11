@@ -1,6 +1,7 @@
 package opslevel_test
 
 import (
+	"strings"
 	"testing"
 
 	ol "github.com/opslevel/opslevel-go/v2026"
@@ -54,6 +55,32 @@ func TestGetCampaign(t *testing.T) {
 	autopilot.Equals(t, ol.CampaignStatusEnumScheduled, campaign.Status)
 	autopilot.Equals(t, "2026-05-01 00:00:00 +0000 UTC", campaign.StartDate.String())
 	autopilot.Equals(t, "2026-06-30 00:00:00 +0000 UTC", campaign.TargetDate.String())
+}
+
+func TestGetMissingCampaign(t *testing.T) {
+	// Arrange
+	testRequest := autopilot.NewTestRequest(
+		`{{ template "campaign_get_request" }}`,
+		`{{ template "campaign_get_request_vars" }}`,
+		`{"data": {"account": {"campaign": null}}}`,
+	)
+	client := BestTestClient(t, "campaign/get_missing", testRequest)
+	// Act
+	_, err := client.GetCampaign(id1)
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Equals(t, true, ol.IsOpsLevelApiError(err))
+}
+
+func TestGetCampaignRequestErrorIsNotReportedAsNotFound(t *testing.T) {
+	// Arrange
+	client := ServerErrorTestClient(t, "campaign/get_request_error")
+	// Act
+	_, err := client.GetCampaign(id1)
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Assert(t, !strings.Contains(err.Error(), "not found"), "request error was reported as not found: %s", err)
+	autopilot.Equals(t, false, ol.IsOpsLevelApiError(err))
 }
 
 func TestUpdateCampaign(t *testing.T) {

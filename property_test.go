@@ -2,6 +2,7 @@ package opslevel_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	ol "github.com/opslevel/opslevel-go/v2026"
@@ -129,6 +130,32 @@ func TestGetPropertyDefinition(t *testing.T) {
 	autopilot.Equals(t, expectedPropertyDefinition, *property)
 	autopilot.Equals(t, true, property.AllowedInConfigFiles)
 	autopilot.Ok(t, err)
+}
+
+func TestGetMissingPropertyDefinition(t *testing.T) {
+	// Arrange
+	testRequest := autopilot.NewTestRequest(
+		`query PropertyDefinitionGet($input:IdentifierInput!){account{propertyDefinition(input: $input){aliases,allowedInConfigFiles,id,name,description,displaySubtype,displayType,propertyDisplayStatus,lockedStatus,schema}}}`,
+		`{"input":{"alias":"my_prop"}}`,
+		`{"data": {"account": {"propertyDefinition": null}}}`,
+	)
+	client := BestTestClient(t, "properties/definition_get_missing", testRequest)
+	// Act
+	_, err := client.GetPropertyDefinition("my_prop")
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Equals(t, true, ol.IsOpsLevelApiError(err))
+}
+
+func TestGetPropertyDefinitionRequestErrorIsNotReportedAsNotFound(t *testing.T) {
+	// Arrange
+	client := ServerErrorTestClient(t, "properties/definition_get_request_error")
+	// Act
+	_, err := client.GetPropertyDefinition("my_prop")
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Assert(t, !strings.Contains(err.Error(), "not found"), "request error was reported as not found: %s", err)
+	autopilot.Equals(t, false, ol.IsOpsLevelApiError(err))
 }
 
 func TestListPropertyDefinitions(t *testing.T) {
@@ -395,6 +422,32 @@ func TestGetTeamPropertyDefinition(t *testing.T) {
 	autopilot.Equals(t, expectedDefinition, *result)
 	autopilot.Equals(t, expectedDefinition.Schema, result.Schema)
 	autopilot.Equals(t, string(id1), string(result.Id))
+}
+
+func TestGetMissingTeamPropertyDefinition(t *testing.T) {
+	// Arrange
+	testRequest := autopilot.NewTestRequest(
+		`query TeamPropertyDefinitionGet($input:IdentifierInput!){account{teamPropertyDefinition(input: $input){alias,description,displaySubtype,displayType,id,lockedStatus,name,schema}}}`,
+		`{"input":{"alias":"my_team_prop"}}`,
+		`{"data": {"account": {"teamPropertyDefinition": null}}}`,
+	)
+	client := BestTestClient(t, "properties/team_definition_get_missing", testRequest)
+	// Act
+	_, err := client.GetTeamPropertyDefinition("my_team_prop")
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Equals(t, true, ol.IsOpsLevelApiError(err))
+}
+
+func TestGetTeamPropertyDefinitionRequestErrorIsNotReportedAsNotFound(t *testing.T) {
+	// Arrange
+	client := ServerErrorTestClient(t, "properties/team_definition_get_request_error")
+	// Act
+	_, err := client.GetTeamPropertyDefinition("my_team_prop")
+	// Assert
+	autopilot.Assert(t, err != nil, "This test should throw an error.")
+	autopilot.Assert(t, !strings.Contains(err.Error(), "not found"), "request error was reported as not found: %s", err)
+	autopilot.Equals(t, false, ol.IsOpsLevelApiError(err))
 }
 
 func TestListTeamPropertyDefinitions(t *testing.T) {
