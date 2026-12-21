@@ -30,7 +30,7 @@ func NewClientError(code ErrorCode, err error) error {
 }
 
 func HandleErrors(opts ...any) error {
-	output := (error)(nil)
+	output := error(nil)
 	for _, opt := range opts {
 		switch v := opt.(type) {
 		case error:
