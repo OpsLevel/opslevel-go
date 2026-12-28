@@ -9,7 +9,7 @@ require (
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/go-resty/resty/v2 v2.17.2
 	github.com/gosimple/slug v1.15.0
-	github.com/hasura/go-graphql-client v0.16.1
+	github.com/hasura/go-graphql-client v0.16.2
 	github.com/mitchellh/mapstructure v1.5.0
 	github.com/opslevel/moredefaults v0.0.0-20240529152742-17d1318a3c12
 	github.com/pkg/errors v0.9.1
